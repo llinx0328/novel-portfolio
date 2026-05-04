@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏小酥短篇作品集</title>
+    <style>
+        /* 加载进度条 */
+        .loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(184, 107, 119, 0.2);
+            z-index: 9999;
+        }
+
+        .loading-bar::after {
+            content: '';
+            display: block;
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--rose-dark), var(--rose-light), var(--rose-dark));
+            background-size: 200% 100%;
+            animation: loading 2s ease-in-out forwards, gradientMove 3s linear infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* 鼠标跟随效果 */
+        .mouse-follower {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.1s ease-out;
+        }
+
+        .mouse-follower span {
+            font-size: 20px;
+            display: block;
+            animation: floatRose 2s ease-in-out infinite;
+        }
+
+        @keyframes floatRose {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(10deg); }
+        }
+
+        /* 背景动态星空 */
+        #dynamicStars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .dynamic-star {
+            position: absolute;
+            background: var(--rose-light);
+            border-radius: 50%;
+            animation: twinkleStar 4s ease-in-out infinite;
+        }
+
+        @keyframes twinkleStar {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.3); }
+        }
+
+        /* 核心配色：玫瑰轻奢风 */
+        :root {
+            --bg-black: #0f0f0f;
+            --rose-light: #e4b4b4;
+            --rose-dark: #b86b77;
+            --rose-glow: #ffc0cb33;
+            --card-bg: rgba(20, 20, 20, 0.88);
+            --text-light: #f0e6e6;
+            --text-gray: #b8b0b0;
+            --border-color: rgba(184, 107, 119, 0.3);
+        }
+
+        /* 主题配色 */
+        [data-theme="lavender"] {
+            --rose-light: #d4b4e4;
+            --rose-dark: #9370db;
+            --rose-glow: #e6e6fa33;
+            --border-color: rgba(147, 112, 219, 0.3);
+        }
+
+        [data-theme="ocean"] {
+            --rose-light: #87ceeb;
+            --rose-dark: #4169e1;
+            --rose-glow: #87ceeb33;
+            --border-color: rgba(65, 105, 225, 0.3);
+        }
+
+        [data-theme="moonlight"] {
+            --bg-black: #f5f5f5;
+            --rose-light: #c0c0c0;
+            --rose-dark: #808080;
+            --rose-glow: #e0e0e033;
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --text-light: #333333;
+            --text-gray: #666666;
+            --border-color: rgba(128, 128, 128, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Serif SC", serif;
+            background: var(--bg-black);
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(184, 107, 119, 0.1), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(228, 180, 180, 0.08), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(184, 107, 119, 0.03), transparent 60%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* 玫瑰花瓣容器 - 全屏飘落动画 */
+        #petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .petal {
+            position: absolute;
+            background: var(--rose-dark);
+            border-radius: 100% 0 100% 0;
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translate(30px, 100vh) rotate(720deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            padding: 70px 20px 40px;
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(184, 107, 119, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--rose-light), var(--rose-dark), var(--rose-light));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px var(--rose-glow);
+            margin-bottom: 14px;
+            animation: gradientShift 5s ease infinite, float 4s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .header-decoration {
+            position: relative;
+            display: inline-block;
+            font-size: 2.5rem;
+            opacity: 0.4;
+            animation: twinkle 3s ease-in-out infinite;
+            margin: 0 20px;
+            vertical-align: middle;
+        }
+
+        .header-decoration.left {
+        }
+
+        .header-decoration.right {
+            animation-delay: 1.5s;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        .header p {
+            color: var(--text-gray);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header p::before,
+        .header p::after {
+            content: '✦';
+            margin: 0 12px;
+            color: var(--rose-dark);
+            opacity: 0.6;
+        }
+
+        .header-bottom {
+            margin-top: 30px;
+            height: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C347.52,32.85,416.34,44.45,480,76c63.66-31.55,132.48-43.15,200-39.21c70.47,4.19,136.44,32.13,206.8,37.5c54.41,4.17,110.21-5.8,158-28V0Z' fill='rgba(184, 107, 119, 0.1)'/%3E%3C/svg%3E");
+            background-size: 50% 100%;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .header-stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--rose-light);
+            border-radius: 50%;
+            opacity: 0;
+            animation: starFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes starFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            10% {
+                opacity: 0.8;
+                transform: translateY(-10px) scale(1);
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(0);
+            }
+        }
+
+        /* 筛选栏 - 新增 */
+        .filter-bar {
+            max-width: 1400px;
+            margin: 0 auto 25px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            z-index: 2;
+            position: relative;
+        }
+        .filter-label {
+            color: var(--rose-light);
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+        .filter-btn {
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-gray);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.85rem;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(184, 107, 119, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--rose-dark), var(--rose-light));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 20px rgba(184, 107, 119, 0.4);
+            animation: glowBreath 2s ease-in-out infinite;
+        }
+
+        @keyframes glowBreath {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(184, 107, 119, 0.4), 0 0 20px rgba(184, 107, 119, 0.2); 
+            }
+            50% { 
+                box-shadow: 0 0 20px rgba(184, 107, 119, 0.6), 0 0 40px rgba(184, 107, 119, 0.3); 
+            }
+        }
+        .filter-btn:hover {
+            border-color: var(--rose-light);
+            color: var(--rose-light);
+            transform: translateY(-2px);
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 卡片布局 - 瀑布流 */
+        .card-list {
+            position: relative;
+            width: 100%;
+        }
+
+        /* 卡片主体 */
+        .novel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: absolute;
+            overflow: hidden;
+            width: calc(33.333% - 22px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .novel-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 玫瑰流光特效 + 精致边框 */
+        .novel-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(184, 107, 119, 0.12), transparent);
+            transition: left 0.7s ease;
+            z-index: 1;
+        }
+
+        .novel-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--rose-dark), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 卡片悬停发光效果 */
+        .novel-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--rose-dark);
+            box-shadow: 0 20px 50px rgba(184, 107, 119, 0.25), 0 0 30px rgba(184, 107, 119, 0.15);
+        }
+
+        .novel-card:hover::before {
+            left: 100%;
+        }
+
+        .novel-card:hover::after {
+            opacity: 1;
+        }
+
+        /* 卡片内容 */
+        .card-title {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, var(--rose-light), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+            font-weight: 600;
+            padding-left: 14px;
+            border-left: 3px solid var(--rose-dark);
+            position: relative;
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(184, 107, 119, 0.2), rgba(184, 107, 119, 0.1));
+            border: 1px solid var(--rose-dark);
+            color: var(--rose-light);
+            font-size: 0.8rem;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 20px;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-meta strong {
+            color: var(--rose-light);
+            font-weight: 500;
+        }
+
+        .card-cover {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: 
+                linear-gradient(135deg, #1a1a1a, #0d0d0d),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b86b77' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            border-radius: 12px;
+            margin-bottom: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-cover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(184, 107, 119, 0.5), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .card-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .novel-card:hover .card-cover img {
+            transform: scale(1.05);
+        }
+
+        .card-cover .no-cover {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-gray);
+        }
+
+        .card-cover .no-cover::before {
+            content: '🌹';
+            font-size: 2rem;
+            opacity: 0.6;
+        }
+
+        .card-desc {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 18px;
+            border-radius: 12px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 26px;
+            font-style: italic;
+            line-height: 2;
+            white-space: pre-line;
+        }
+
+        /* 按钮 */
+        .card-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: 1px solid;
+            background: transparent;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.15;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-read {
+            border-color: var(--rose-light);
+            color: var(--rose-light);
+        }
+
+        .btn-edit {
+            border-color: #a8d4ff;
+            color: #a8d4ff;
+        }
+
+        .btn-delete {
+            border-color: #ff8e8e;
+            color: #ff8e8e;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px currentColor;
+        }
+
+        /* 右下角新增按钮 */
+        .add-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose-dark), var(--rose-light));
+            color: #fff;
+            font-size: 2.4rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(184, 107, 119, 0.5);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose-light), var(--rose-dark));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            filter: blur(8px);
+        }
+
+        .add-btn:hover {
+            transform: scale(1.15) rotate(90deg);
+            box-shadow: 0 12px 45px rgba(184, 107, 119, 0.7);
+        }
+
+        .add-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* 顶部工具栏 */
+        .top-toolbar {
+            max-width: 1400px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 主题切换器 */
+        .theme-switcher {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* 分享按钮 */
+        .share-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--rose-dark), var(--rose-light));
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(184, 107, 119, 0.3);
+        }
+
+        .share-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(184, 107, 119, 0.5);
+        }
+
+        /* 分享弹窗 */
+        .share-modal-content {
+            text-align: center;
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .share-link-container input {
+            flex: 1;
+            padding: 12px;
+            background: #141414;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-family: inherit;
+            outline: none;
+        }
+
+        .copy-btn {
+            padding: 12px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--rose-light);
+            background: rgba(184, 107, 119, 0.1);
+        }
+
+        .share-hint {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        /* 分享状态提示 */
+        .shared-badge {
+            background: rgba(184, 107, 119, 0.2);
+            border: 1px solid var(--border-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: var(--rose-light);
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .theme-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .theme-btn.rose {
+            background: linear-gradient(135deg, #e4b4b4, #b86b77);
+        }
+
+        .theme-btn.lavender {
+            background: linear-gradient(135deg, #d4b4e4, #9370db);
+        }
+
+        .theme-btn.ocean {
+            background: linear-gradient(135deg, #87ceeb, #4169e1);
+        }
+
+        .theme-btn.moonlight {
+            background: linear-gradient(135deg, #e0e0e0, #a0a0a0);
+        }
+
+        .theme-btn:hover,
+        .theme-btn.active {
+            transform: scale(1.15);
+            border-color: var(--rose-light);
+            box-shadow: 0 0 10px var(--rose-glow);
+        }
+
+        /* 统计数据展示 */
+        .stats-bar {
+            max-width: 1400px;
+            margin: 0 auto 25px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px 50px;
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--rose-dark), var(--rose-light), var(--rose-dark));
+            background-size: 200% 100%;
+            animation: gradientMove 3s linear infinite;
+        }
+
+        .stat-card:hover {
+            border-color: var(--rose-dark);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(184, 107, 119, 0.3);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--rose-light), var(--rose-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        /* 搜索框 */
+        .search-section {
+            max-width: 1400px;
+            margin: 0 auto 25px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 18px 25px 18px 55px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--text-light);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--rose-dark);
+            box-shadow: 0 0 20px rgba(184, 107, 119, 0.2);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        /* 返回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 120px;
+            right: 40px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose-dark), var(--rose-light));
+            border: none;
+            cursor: pointer;
+            z-index: 98;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 5px 20px rgba(184, 107, 119, 0.4);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 10px 30px rgba(184, 107, 119, 0.6);
+        }
+
+        /* 全局滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--rose-dark);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--rose-light);
+        }
+
+        /* 图片预览弹窗 */
+        .image-preview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .image-preview-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+            box-shadow: 0 0 50px rgba(184, 107, 119, 0.3);
+        }
+
+        .image-preview-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview-close:hover {
+            border-color: var(--rose-dark);
+            color: var(--rose-light);
+            transform: rotate(90deg);
+        }
+
+        /* 骨架屏样式 */
+        .skeleton-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            position: absolute;
+            width: calc(33.333% - 22px);
+        }
+
+        .skeleton-cover {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .skeleton-title {
+            height: 28px;
+            width: 80%;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .skeleton-tag {
+            height: 24px;
+            width: 100px;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .skeleton-meta {
+            height: 16px;
+            width: 60%;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .skeleton-desc {
+            height: 60px;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .skeleton-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .skeleton-btn {
+            flex: 1;
+            height: 36px;
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: skeletonShine 1.5s ease-in-out infinite;
+            border-radius: 18px;
+        }
+
+        @keyframes skeletonShine {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* 空状态美化 */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-gray);
+            position: relative;
+            z-index: 2;
+        }
+
+        .empty::before {
+            content: '🌹';
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            animation: floatEmpty 3s ease-in-out infinite;
+        }
+
+        @keyframes floatEmpty {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* 弹窗 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--rose-dark);
+            width: 560px;
+            max-height: 90vh;
+            padding: 45px;
+            border-radius: 16px;
+            box-shadow: 0 0 60px rgba(184, 107, 119, 0.2);
+            overflow-y: auto;
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--rose-dark);
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--rose-light);
+        }
+
+        .modal-content h2 {
+            color: var(--rose-light);
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1.5px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--rose-dark);
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* 类型列表样式 */
+        .type-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #141414;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .type-item input {
+            flex: 1;
+            margin-right: 10px;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            padding: 8px;
+            border-radius: 4px;
+            color: var(--text-light);
+        }
+
+        .type-item button {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* 空数据 */
+        .empty {
+            text-align: center;
+            padding: 90px 20px;
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            position: static;
+            width: 100%;
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- 加载进度条 -->
+    <div class="loading-bar"></div>
+
+    <!-- 动态星空 -->
+    <div id="dynamicStars"></div>
+
+    <!-- 鼠标跟随 -->
+    <div class="mouse-follower" id="mouseFollower">
+        <span>🌹</span>
+    </div>
+
+    <!-- 玫瑰花瓣飘落容器 -->
+    <div id="petals"></div>
+
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-stars" id="headerStars"></div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+            <span class="header-decoration left">🌹</span>
+            <div>
+                <h1>苏小酥短篇作品集</h1>
+                <p>好好写文，早日暴富，成为富婆！</p>
+            </div>
+            <span class="header-decoration right">🌹</span>
+        </div>
+        <div class="header-bottom">
+            <div class="header-wave"></div>
+        </div>
+    </div>
+
+    <!-- 顶部工具栏 -->
+        <div class="top-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div id="sharedBadgeContainer"></div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="share-btn" onclick="openShareModal()">🔗 分享作品集</button>
+                <div class="theme-switcher">
+                    <button class="theme-btn rose active" onclick="switchTheme('rose')" title="玫瑰金"></button>
+                    <button class="theme-btn lavender" onclick="switchTheme('lavender')" title="薰衣草紫"></button>
+                    <button class="theme-btn ocean" onclick="switchTheme('ocean')" title="深海蓝"></button>
+                    <button class="theme-btn moonlight" onclick="switchTheme('moonlight')" title="月光白"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计数据展示 -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">总作品</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statPlatforms">0</div>
+                <div class="stat-label">平台数</div>
+            </div>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索小说名称、内容或平台..." oninput="searchNovels()">
+            </div>
+        </div>
+
+    <!-- 筛选栏 - 类型 -->
+    <div class="filter-bar">
+        <span class="filter-label">类型：</span>
+        <button class="filter-btn active" data-filter-type="type" onclick="filterCards('type', 'all')">全部</button>
+        <div id="typeButtons"></div>
+        <button class="filter-btn" onclick="openTypeManager()">+ 管理</button>
+    </div>
+
+    <!-- 筛选栏 - 平台 -->
+    <div class="filter-bar">
+        <span class="filter-label">平台：</span>
+        <button class="filter-btn active" data-filter-type="platform" onclick="filterCards('platform', 'all')">全部</button>
+        <div id="platformButtons"></div>
+    </div>
+
+    <!-- 内容区 -->
+    <div class="container">
+        <div id="cardList" class="card-list"></div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+
+    <!-- 新增按钮 -->
+    <button class="add-btn" onclick="openModal()">+</button>
+
+    <!-- 图片预览弹窗 -->
+    <div class="image-preview-modal" id="imagePreviewModal" onclick="closeImagePreview()">
+        <button class="image-preview-close">×</button>
+        <img id="previewImage" src="" alt="封面预览">
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">新增小说</h2>
+            <form id="novelForm">
+                <input type="hidden" id="dataId">
+
+                <div class="form-group">
+                    <label>小说名称</label>
+                    <input type="text" id="name" placeholder="请输入小说名称">
+                </div>
+
+                <div class="form-group">
+                    <label>小说类型</label>
+                    <select id="type"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>封面图片路径</label>
+                    <input type="text" id="cover" placeholder="例如：C:\\Documents\\cover.jpg">
+                </div>
+
+                <div class="form-group">
+                    <label>售出平台</label>
+                    <input type="text" id="platform" placeholder="番茄 / 知乎 / 晋江 / 豆瓣">
+                </div>
+
+                <div class="form-group">
+                    <label>售出价格</label>
+                    <input type="text" id="price" placeholder="请输入出售价格">
+                </div>
+
+                <div class="form-group">
+                    <label>完结时间</label>
+                    <input type="date" id="finishDate">
+                </div>
+
+                <div class="form-group">
+                    <label>内容导语</label>
+                    <textarea id="desc" rows="6" placeholder="输入小说简介/虐点/爽点介绍"></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-delete" onclick="closeModal()">取消</button>
+                    <button type="button" class="btn btn-read" onclick="saveNovel()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 类型管理弹窗 -->
+    <div class="modal" id="typeModal">
+        <div class="modal-content">
+            <h2>类型管理</h2>
+            <div class="form-group">
+                <label>新增类型</label>
+                <input type="text" id="newTypeName" placeholder="输入新类型名称">
+                <button class="btn btn-read" onclick="addType()">添加</button>
+            </div>
+            <div id="typeList"></div>
+            <div class="form-buttons">
+                <button class="btn btn-delete" onclick="closeTypeManager()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content share-modal-content">
+            <h2>🌹 分享作品集</h2>
+            <div class="share-link-container">
+                <input type="text" id="shareLink" readonly placeholder="生成分享链接中...">
+                <button class="copy-btn" onclick="copyShareLink()">📋 复制</button>
+            </div>
+            <div class="share-hint">
+                ✨ 将此链接分享给朋友，他们打开后就能看到您的作品集啦！<br>
+                💡 注意：对方无法编辑您的作品，仅可查看
+            </div>
+            <div class="form-buttons">
+                <button class="btn btn-delete" onclick="closeShareModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 本地存储 + 全局变量
+        let novelList = JSON.parse(localStorage.getItem('roseNovels')) || [];
+        let typeList = JSON.parse(localStorage.getItem('roseTypes')) || ['追妻火葬场', '世情爽文'];
+        let currentTypeFilter = 'all';
+        let currentPlatformFilter = 'all';
+        let currentSearchQuery = '';
+        let isViewOnlyMode = false; // 是否是只读查看模式（从分享链接打开）
+        const cardList = document.getElementById('cardList');
+        const modal = document.getElementById('modal');
+        const typeModal = document.getElementById('typeModal');
+        const shareModal = document.getElementById('shareModal');
+
+        // ============== 1. 高级玫瑰花瓣飘落动画 ==============
+        function createPetals() {
+            const petalsContainer = document.getElementById('petals');
+            const petalCount = 25;
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                
+                const size = Math.random() * 12 + 6;
+                const startPosX = Math.random() * 100;
+                const duration = Math.random() * 12 + 8;
+                const delay = Math.random() * 8;
+                const opacity = Math.random() * 0.5 + 0.3;
+
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size}px`;
+                petal.style.left = `${startPosX}%`;
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `${delay}s`;
+                petal.style.opacity = opacity;
+
+                petalsContainer.appendChild(petal);
+            }
+        }
+
+        // ============== 1.5 星光粒子动画 ==============
+        function createStars() {
+            const starsContainer = document.getElementById('headerStars');
+            const starCount = 15;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const startPosX = Math.random() * 100;
+                const startPosY = Math.random() * 60 + 20;
+                const duration = Math.random() * 4 + 4;
+                const delay = Math.random() * 6;
+                const size = Math.random() * 3 + 2;
+
+                star.style.left = `${startPosX}%`;
+                star.style.top = `${startPosY}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${delay}s`;
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ============== 1.6 背景动态星空 ==============
+        function createDynamicStars() {
+            const starsContainer = document.getElementById('dynamicStars');
+            const starCount = 80;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('dynamic-star');
+                
+                const startPosX = Math.random() * 100;
+                const startPosY = Math.random() * 100;
+                const duration = Math.random() * 5 + 3;
+                const delay = Math.random() * 5;
+                const size = Math.random() * 3 + 1;
+
+                star.style.left = `${startPosX}%`;
+                star.style.top = `${startPosY}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${delay}s`;
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ============== 1.7 鼠标跟随效果 ==============
+        function initMouseFollower() {
+            const follower = document.getElementById('mouseFollower');
+            let mouseX = 0, mouseY = 0;
+            let followerX = 0, followerY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function animate() {
+                followerX += (mouseX - followerX - 10) * 0.1;
+                followerY += (mouseY - followerY - 10) * 0.1;
+                follower.style.left = `${followerX}px`;
+                follower.style.top = `${followerY}px`;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+
+
+        // ============== 1.9 隐藏加载进度条 ==============
+        function hideLoadingBar() {
+            setTimeout(() => {
+                const loadingBar = document.querySelector('.loading-bar');
+                loadingBar.style.opacity = '0';
+                loadingBar.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    loadingBar.style.display = 'none';
+                }, 500);
+            }, 2500);
+        }
+
+        // ============== 2. 类型管理功能 ==============
+        function renderTypeButtons() {
+            const container = document.getElementById('typeButtons');
+            container.innerHTML = typeList.map(type => 
+                `<button class="filter-btn" data-filter-type="type" onclick="filterCards('type', '${type}')">${type}</button>`
+            ).join('');
+        }
+
+        function renderTypeSelect() {
+            const select = document.getElementById('type');
+            select.innerHTML = typeList.map(type => 
+                `<option value="${type}">${type}</option>`
+            ).join('');
+        }
+
+        function getPlatformList() {
+            const platforms = new Set();
+            novelList.forEach(novel => {
+                if (novel.platform) {
+                    platforms.add(novel.platform);
+                }
+            });
+            return Array.from(platforms);
+        }
+
+        function renderPlatformButtons() {
+            const container = document.getElementById('platformButtons');
+            const platforms = getPlatformList();
+            container.innerHTML = platforms.map(platform => 
+                `<button class="filter-btn" data-filter-type="platform" onclick="filterCards('platform', '${platform}')">${platform}</button>`
+            ).join('');
+        }
+
+        function openTypeManager() {
+            renderTypeList();
+            typeModal.style.display = 'flex';
+        }
+
+        function closeTypeManager() {
+            typeModal.style.display = 'none';
+        }
+
+        function renderTypeList() {
+            const container = document.getElementById('typeList');
+            container.innerHTML = typeList.map((type, index) => `
+                <div class="type-item">
+                    <input type="text" value="${type}" id="type-${index}">
+                    <button class="btn btn-read" onclick="updateType(${index})">保存</button>
+                    <button class="btn btn-delete" onclick="deleteType(${index})">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function addType() {
+            const name = document.getElementById('newTypeName').value.trim();
+            if (name && !typeList.includes(name)) {
+                typeList.push(name);
+                localStorage.setItem('roseTypes', JSON.stringify(typeList));
+                renderTypeButtons();
+                renderTypeSelect();
+                renderTypeList();
+                document.getElementById('newTypeName').value = '';
+            }
+        }
+
+        function updateType(index) {
+            const newName = document.getElementById(`type-${index}`).value.trim();
+            if (newName) {
+                typeList[index] = newName;
+                localStorage.setItem('roseTypes', JSON.stringify(typeList));
+                renderTypeButtons();
+                renderTypeSelect();
+            }
+        }
+
+        function deleteType(index) {
+            if (confirm('确定删除该类型？')) {
+                typeList.splice(index, 1);
+                localStorage.setItem('roseTypes', JSON.stringify(typeList));
+                renderTypeButtons();
+                renderTypeSelect();
+                renderTypeList();
+            }
+        }
+
+        // ============== 3. 筛选功能核心 ==============
+        function filterCards(filterType, value) {
+            if (filterType === 'type') {
+                currentTypeFilter = value;
+            } else if (filterType === 'platform') {
+                currentPlatformFilter = value;
+            }
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-filter-type') === filterType) {
+                    btn.classList.remove('active');
+                }
+            });
+            event.target.classList.add('active');
+            
+            renderCards();
+        }
+
+        // ============== 瀑布流布局函数 ==============
+        function waterfallLayout() {
+            const cards = cardList.querySelectorAll('.novel-card');
+            if (cards.length === 0) return;
+
+            const gap = 32;
+            const columnWidth = (cardList.offsetWidth - gap * 2) / 3;
+            let heights = [0, 0, 0];
+
+            cards.forEach((card, index) => {
+                // 找到最矮的列
+                const column = heights.indexOf(Math.min(...heights));
+                const randomOffset = (Math.random() - 0.5) * 8; // ±4px 随机偏移
+                const top = heights[column] + randomOffset;
+                const left = column * (columnWidth + gap);
+
+                card.style.top = `${top}px`;
+                card.style.left = `${left}px`;
+                card.style.width = `${columnWidth}px`;
+
+                heights[column] += card.offsetHeight + gap;
+            });
+
+            cardList.style.height = `${Math.max(...heights)}px`;
+        }
+
+        // ============== 卡片入场动画 ==============
+        function animateCardsIn() {
+            const cards = cardList.querySelectorAll('.novel-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('visible');
+                }, index * 120);
+            });
+        }
+
+
+
+
+
+        // ============== 6. 原有功能（增删改查） ==============
+        function openModal() {
+            document.getElementById('dataId').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('type').value = typeList[0] || '';
+            document.getElementById('cover').value = '';
+            document.getElementById('platform').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('finishDate').value = '';
+            document.getElementById('desc').value = '';
+            document.getElementById('modalTitle').innerText = '新增小说';
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function saveNovel() {
+            const id = document.getElementById('dataId').value;
+            const data = {
+                name: document.getElementById('name').value,
+                type: document.getElementById('type').value,
+                cover: document.getElementById('cover').value,
+                platform: document.getElementById('platform').value,
+                price: document.getElementById('price').value,
+                finishDate: document.getElementById('finishDate').value,
+                desc: document.getElementById('desc').value
+            };
+
+            if (id) {
+                novelList[id] = data;
+            } else {
+                novelList.push(data);
+            }
+
+            localStorage.setItem('roseNovels', JSON.stringify(novelList));
+            renderPlatformButtons();
+            renderCards();
+            closeModal();
+        }
+
+        function editNovel(index) {
+            const item = novelList[index];
+            document.getElementById('dataId').value = index;
+            document.getElementById('name').value = item.name;
+            document.getElementById('type').value = item.type;
+            document.getElementById('cover').value = item.cover || '';
+            document.getElementById('platform').value = item.platform;
+            document.getElementById('price').value = item.price;
+            document.getElementById('finishDate').value = item.finishDate || '';
+            document.getElementById('desc').value = item.desc;
+            document.getElementById('modalTitle').innerText = '编辑小说';
+            modal.style.display = 'flex';
+        }
+
+        function deleteNovel(index) {
+            if (confirm('确定删除该小说档案？')) {
+                novelList.splice(index, 1);
+                localStorage.setItem('roseNovels', JSON.stringify(novelList));
+                renderPlatformButtons();
+                renderCards();
+            }
+        }
+
+        // ============== 初始化 ==============
+        window.onload = function() {
+            // 尝试从URL加载分享数据
+            const hasSharedData = decodeDataFromURL();
+            
+            createPetals();
+            createStars();
+            createDynamicStars();
+            initMouseFollower();
+            hideLoadingBar();
+            loadTheme();
+            initBackToTop();
+            
+            // 只有不是分享模式时，才使用localStorage的数据
+            if (!hasSharedData) {
+                novelList = JSON.parse(localStorage.getItem('roseNovels')) || [];
+                typeList = JSON.parse(localStorage.getItem('roseTypes')) || ['追妻火葬场', '世情爽文'];
+            }
+            
+            renderTypeButtons();
+            renderTypeSelect();
+            renderPlatformButtons();
+            renderCards();
+        };
+
+        // ============== 主题切换功能 ==============
+        function switchTheme(theme) {
+            document.documentElement.removeAttribute('data-theme');
+            if (theme !== 'rose') {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.theme-btn.${theme}`).classList.add('active');
+            
+            localStorage.setItem('roseTheme', theme);
+        }
+
+        // ============== 加载保存的主题 ==============
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('roseTheme') || 'rose';
+            switchTheme(savedTheme);
+        }
+
+        // ============== 搜索功能 ==============
+        function searchNovels() {
+            currentSearchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            renderCards();
+        }
+
+        // ============== 图片预览功能 ==============
+        function openImagePreview(src) {
+            const modal = document.getElementById('imagePreviewModal');
+            const img = document.getElementById('previewImage');
+            img.src = src;
+            modal.style.display = 'flex';
+        }
+
+        function closeImagePreview() {
+            document.getElementById('imagePreviewModal').style.display = 'none';
+        }
+
+        // ============== 返回顶部功能 ==============
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initBackToTop() {
+            const backToTopBtn = document.getElementById('backToTop');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+        }
+
+        // ============== 更新统计数据 ==============
+        function updateStats() {
+            document.getElementById('statTotal').textContent = novelList.length;
+            const platforms = getPlatformList();
+            document.getElementById('statPlatforms').textContent = platforms.length;
+        }
+
+        // ============== 骨架屏加载 ==============
+        function showSkeleton() {
+            cardList.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const skeleton = document.createElement('div');
+                skeleton.className = 'skeleton-card';
+                skeleton.innerHTML = `
+                    <div class="skeleton-cover"></div>
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-tag"></div>
+                    <div class="skeleton-meta"></div>
+                    <div class="skeleton-desc"></div>
+                    <div class="skeleton-buttons">
+                        <div class="skeleton-btn"></div>
+                        <div class="skeleton-btn"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                `;
+                skeleton.style.left = `${(i % 3) * 33.333}%`;
+                skeleton.style.top = `${Math.floor(i / 3) * 500}px`;
+                cardList.appendChild(skeleton);
+            }
+            cardList.style.height = '1000px';
+        }
+
+
+
+        // ============== 分享功能：编码数据到URL ==============
+        function encodeDataToURL() {
+            // 将novelList编码到URL参数
+            const dataToShare = {
+                novels: novelList,
+                types: typeList
+            };
+            const jsonString = JSON.stringify(dataToShare);
+            const encoded = btoa(unescape(encodeURIComponent(jsonString)));
+            const url = new URL(window.location.href);
+            url.searchParams.set('data', encoded);
+            return url.toString();
+        }
+
+        // ============== 分享功能：从URL解码数据 ==============
+        function decodeDataFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const encodedData = urlParams.get('data');
+            if (encodedData) {
+                try {
+                    const jsonString = decodeURIComponent(escape(atob(encodedData)));
+                    const data = JSON.parse(jsonString);
+                    novelList = data.novels || [];
+                    typeList = data.types || ['追妻火葬场', '世情爽文'];
+                    isViewOnlyMode = true; // 设置为只读模式
+                    // 显示分享状态提示
+                    showSharedBadge();
+                    // 隐藏编辑相关按钮
+                    hideEditButtons();
+                    return true;
+                } catch (e) {
+                    console.error('解析分享数据失败', e);
+                }
+            }
+            return false;
+        }
+
+        // ============== 显示分享状态徽章 ==============
+        function showSharedBadge() {
+            const container = document.getElementById('sharedBadgeContainer');
+            container.innerHTML = '<div class="shared-badge">🌹 正在查看分享的作品集</div>';
+        }
+
+        // ============== 隐藏编辑按钮（只读模式） ==============
+        function hideEditButtons() {
+            // 隐藏新增按钮
+            document.querySelector('.add-btn').style.display = 'none';
+            // 隐藏分享按钮
+            document.querySelector('.share-btn').style.display = 'none';
+            // 隐藏类型管理按钮
+            const typeButtons = document.querySelector('[onclick="openTypeManager()"]');
+            if (typeButtons) typeButtons.style.display = 'none';
+        }
+
+        // ============== 分享弹窗相关 ==============
+        function openShareModal() {
+            const shareLink = encodeDataToURL();
+            document.getElementById('shareLink').value = shareLink;
+            shareModal.style.display = 'flex';
+        }
+
+        function closeShareModal() {
+            shareModal.style.display = 'none';
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('shareLink');
+            input.select();
+            document.execCommand('copy');
+            alert('✅ 链接已复制到剪贴板！');
+        }
+
+        // ============== 修改卡片渲染：只读模式隐藏编辑删除按钮 ==============
+        function renderCards() {
+            cardList.innerHTML = '';
+            
+            // 按完结时间倒序排序，同时保留原始索引
+            let listWithIndex = novelList.map((item, index) => ({ ...item, originalIndex: index }));
+            
+            // 应用类型筛选
+            if (currentTypeFilter !== 'all') {
+                listWithIndex = listWithIndex.filter(item => item.type === currentTypeFilter);
+            }
+            
+            // 应用平台筛选
+            if (currentPlatformFilter !== 'all') {
+                listWithIndex = listWithIndex.filter(item => item.platform === currentPlatformFilter);
+            }
+            
+            // 应用搜索筛选
+            if (currentSearchQuery) {
+                listWithIndex = listWithIndex.filter(item => 
+                    item.name.toLowerCase().includes(currentSearchQuery) || 
+                    item.desc.toLowerCase().includes(currentSearchQuery) ||
+                    item.platform.toLowerCase().includes(currentSearchQuery)
+                );
+            }
+            
+            // 按完结时间倒序排序
+            listWithIndex.sort((a, b) => {
+                if (!a.finishDate && !b.finishDate) return 0;
+                if (!a.finishDate) return 1;
+                if (!b.finishDate) return -1;
+                return new Date(b.finishDate) - new Date(a.finishDate);
+            });
+
+            if (listWithIndex.length === 0) {
+                cardList.innerHTML = '<div class="empty">暂无该分类作品</div>';
+                cardList.style.height = 'auto';
+                updateStats();
+                return;
+            }
+
+            listWithIndex.forEach((item, index) => {
+                const realIndex = item.originalIndex;
+                const card = document.createElement('div');
+                card.className = 'novel-card';
+                
+                let coverHtml;
+                if (item.cover) {
+                    coverHtml = `<div class="card-cover" style="cursor: pointer;" onclick="openImagePreview('${item.cover}')">
+                        <img src="${item.cover}" onerror="this.parentElement.innerHTML='<div class=\\'no-cover\\'>🌹</div>'">
+                    </div>`;
+                } else {
+                    coverHtml = '<div class="card-cover"><div class="no-cover">🌹</div></div>';
+                }
+                
+                let finishDateHtml = item.finishDate ? `<span><strong>完结：</strong>${item.finishDate}</span>` : '';
+                
+                let buttonsHtml;
+                if (isViewOnlyMode) {
+                    buttonsHtml = ''; // 只读模式不显示按钮
+                } else {
+                    buttonsHtml = `
+                        <div class="card-buttons">
+                            <button class="btn btn-edit" onclick="editNovel(${realIndex})">编辑</button>
+                            <button class="btn btn-delete" onclick="deleteNovel(${realIndex})">删除</button>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    ${coverHtml}
+                    <h3 class="card-title">${item.name}</h3>
+                    <div class="card-tag">${item.type}</div>
+                    <div class="card-meta">
+                        <span><strong>平台：</strong>${item.platform}</span>
+                        <span><strong>售价：</strong>¥${item.price}</span>
+                        ${finishDateHtml}
+                    </div>
+                    <div class="card-desc">${item.desc}</div>
+                    ${buttonsHtml}
+                `;
+                cardList.appendChild(card);
+            });
+
+            // 等待图片加载完成后再布局
+            const images = cardList.querySelectorAll('img');
+            let loadedCount = 0;
+            const checkAllLoaded = () => {
+                loadedCount++;
+                if (loadedCount >= images.length) {
+                    waterfallLayout();
+                    setTimeout(animateCardsIn, 50);
+                }
+            };
+
+            if (images.length === 0) {
+                waterfallLayout();
+                setTimeout(animateCardsIn, 50);
+            } else {
+                images.forEach(img => {
+                    if (img.complete) {
+                        checkAllLoaded();
+                    } else {
+                        img.onload = checkAllLoaded;
+                        img.onerror = checkAllLoaded;
+                    }
+                });
+            }
+            
+            updateStats();
+        }
+
+        // ============== 窗口大小改变时重新布局 ==============
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                waterfallLayout();
+            }, 200);
+        });
+    </script>
+</body>
+</html>
